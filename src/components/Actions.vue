@@ -32,7 +32,7 @@ export default {
     toggleReadStatus(event, emailId) {
       event.stopPropagation();
       if (emailId !== null) {
-        this.$store.commit("markAsRead", emailId);
+        this.$store.commit(this.emailUnread ? "markAsRead" : "markAsUnread", emailId);
       } else if (this.selectedEmails.size > 0) {
         this.selectedEmails.forEach((emailId) => {
           this.$store.commit("markAsRead", emailId);
@@ -41,11 +41,12 @@ export default {
     },
     toggleArchive(event, emailId) {
       event.stopPropagation();
+      const mutation = this.isArchived ? "unarchiveEmail" : "archiveEmail";
       if (emailId !== null) {
-        this.$store.commit("archiveEmail", emailId);
+        this.$store.commit(mutation, emailId);
       } else if (this.selectedEmails.size > 0) {
         this.selectedEmails.forEach((emailId) => {
-          this.$store.commit("archiveEmail", emailId);
+          this.$store.commit(mutation, emailId);
         });
       }
     },

@@ -1,29 +1,49 @@
-# vue-project
+# Vue Sample Email Service
 
-This template should help get you started developing with Vue 3 in Vite.
+A small mock email inbox built with Vue 3. It runs fully in the browser with a few made-up messages, so there is no backend or account to set up. I built it to practise component structure, routing and shared state in a familiar kind of UI.
 
-## Recommended IDE Setup
+<!-- Screenshot placeholder: add docs/screenshot.png, then replace this comment with ![Inbox screenshot](docs/screenshot.png) -->
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+## What you can do
 
-## Customize configuration
+- Browse the Inbox and Archive
+- Open an email in a side panel
+- Archive or unarchive, one at a time or in bulk
+- Mark emails as read or unread
+- Select single emails or everything in the current list
 
-See [Vite Configuration Reference](https://vitejs.dev/config/).
+## Run it
 
-## Project Setup
+You need Node.js 18 or newer.
 
 ```sh
 npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
 npm run dev
 ```
 
-### Compile and Minify for Production
+Vite prints the local address (usually http://localhost:5173).
+
+Other commands:
 
 ```sh
-npm run build
+npm test         # offline tests
+npm run build    # production build into dist/
+npm run preview  # serve the build locally
 ```
+
+## Stack
+
+- Vue 3 and Vue Router 4
+- Vuex 4 for app state (Pinia is installed and registered, but no Pinia stores exist yet)
+- Sass
+- Vite 4
+- Node's built-in test runner
+
+## Known limits
+
+- Mock data only. Nothing is sent or received.
+- Nothing is saved, so a page reload resets the inbox.
+- The Logout button does nothing.
+- Buttons show `(a)`, `(r)` and `(Esc)` hints, but keyboard shortcuts are not wired up.
+- The list is hidden while an email is open.
+- Not designed for small screens.

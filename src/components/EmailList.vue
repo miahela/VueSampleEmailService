@@ -2,8 +2,8 @@
   <div class="email-list">
     <h1 class="email-list__num-selected">Emails selected: {{ selectedEmails.size }}</h1>
     <div class="email-list__actions">
-      <input id="checkbox-select-all" type="checkbox" v-model="allEmailsSelected" @change="toggleSelectAll" />
-      <Actions />
+      <input id="checkbox-select-all" type="checkbox" :checked="allEmailsSelected" @change="toggleSelectAll" />
+      <Actions :is-archived="typeOfMail === 'Archive'" />
     </div>
     <ul class="email-list__items">
       <EmailListItem v-for="email in filteredEmails" :key="email.id" :is-archived="typeOfMail === 'Archive'"
@@ -36,10 +36,15 @@ export default {
       return this.$store.state.selectedEmails;
     },
     allEmailsSelected() {
-      return this.emails.length > 0 && this.emails.length === this.selectedEmails.size;
+      return this.filteredEmails.length > 0 && this.filteredEmails.every((email) => email.selected);
     },
     filteredEmails() {
       return this.typeOfMail === "Archive" ? this.archivedEmails : this.emails;
+    },
+  },
+  watch: {
+    typeOfMail() {
+      this.$store.commit("deselectAll");
     },
   },
   methods: {
@@ -47,7 +52,7 @@ export default {
       if (this.allEmailsSelected) {
         this.$store.commit("deselectAll");
       } else {
-        this.$store.commit("selectAll");
+        this.$store.commit("selectAll", this.filteredEmails);
       }
     },
   },

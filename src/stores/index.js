@@ -2,6 +2,20 @@ import {
     createStore
 } from 'vuex';
 
+const findEmail = (state, id) =>
+    state.emails.find((email) => email.id === id) ||
+    state.archivedEmails.find((email) => email.id === id);
+
+// Moving an email between lists also drops it from the selection.
+const moveEmail = (state, from, to, emailId) => {
+    const email = state[from].find((item) => item.id === emailId);
+    if (!email) return;
+    email.selected = false;
+    state.selectedEmails.delete(emailId);
+    state[to].push(email);
+    state[from] = state[from].filter((item) => item.id !== emailId);
+};
+
 export const store = createStore({
     state: {
         emails: [{
@@ -36,33 +50,34 @@ export const store = createStore({
         getEmails: (state) => state.emails,
         getArchivedEmails: (state) => state.archivedEmails,
         getSelectedEmails: (state) => state.selectedEmails,
-        getEmailById: (state) => (id) => state.emails.find((email) => email.id === id),
+        getEmailById: (state) => (id) => findEmail(state, id),
     },
     mutations: {
         selectEmail(state, emailId) {
-            state.emails.find((email) => email.id === emailId).selected = true;
+            findEmail(state, emailId).selected = true;
             state.selectedEmails.add(emailId);
         },
         deselectEmail(state, emailId) {
-            state.emails.find((email) => email.id === emailId).selected = false;
+            findEmail(state, emailId).selected = false;
             state.selectedEmails.delete(emailId);
         },
-        selectAll(state) {
-            state.emails.forEach((email) => this.commit('selectEmail', email.id));
+        selectAll(state, emails = state.emails) {
+            emails.forEach((email) => this.commit('selectEmail', email.id));
         },
         deselectAll(state) {
-            state.emails.forEach((email) => this.commit('deselectEmail', email.id));
+            [...state.selectedEmails].forEach((id) => this.commit('deselectEmail', id));
         },
         archiveEmail(state, emailId) {
-            state.archivedEmails.push(state.emails.find((email) => email.id === emailId));
-            state.emails = state.emails.filter(email => email.id !== emailId);
+            moveEmail(state, 'emails', 'archivedEmails', emailId);
         },
         unarchiveEmail(state, emailId) {
-            state.emails.push(state.archivedEmails.find((email) => email.id === emailId));
-            state.archivedEmails = state.archivedEmails.filter(email => email.id !== emailId);
+            moveEmail(state, 'archivedEmails', 'emails', emailId);
         },
         markAsRead(state, emailId) {
-            state.emails.find((email) => email.id === emailId).unread = false;
+            findEmail(state, emailId).unread = false;
+        },
+        markAsUnread(state, emailId) {
+            findEmail(state, emailId).unread = true;
         },
     },
 });

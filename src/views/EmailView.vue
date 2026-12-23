@@ -3,7 +3,7 @@
     <div :class="['email-detail-view', { 'email-detail-view--hidden': !showEmail }]">
       <main>
         <h1 class="email-detail-view__title">Email</h1>
-        <EmailDetails :email="id" />
+        <EmailDetails :email-id="Number(route.params.emailId)" />
       </main>
     </div>
   </teleport>
@@ -20,11 +20,10 @@ export default {
   },
   setup() {
     const route = useRoute();
-    const id = route.params.id;
     const showEmail = ref(true);
 
     return {
-      id,
+      route,
       showEmail,
     };
   },
@@ -45,6 +44,11 @@ export default {
 }
 
 .email-detail-view {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  overflow-y: auto;
   margin: 0 auto;
   width: 40%;
   margin-left: 55%;

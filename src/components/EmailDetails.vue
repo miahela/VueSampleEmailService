@@ -1,7 +1,7 @@
 <template>
-  <div class="email-details">
+  <div v-if="email" class="email-details">
     <div class="email-details__actions">
-      <RouterLink to="/inbox" class="email-details__button email-details__button--white">
+      <RouterLink :to="isArchived ? '/archive' : '/inbox'" class="email-details__button email-details__button--white">
         Close (Esc)
       </RouterLink>
       <Actions :email-id="email.id" :is-archived="isArchived" :email-unread="email.unread"/>
@@ -14,6 +14,7 @@
       <p>{{ email.body }}</p>
     </div>
   </div>
+  <p v-else>Email not found. <RouterLink to="/inbox">Back to inbox</RouterLink></p>
 </template>
 
 <script>
@@ -26,9 +27,6 @@ export default {
     emailId: {
       default: null,
     },
-    isArchived: {
-      default: false,
-    },
   },
   components: {
     Actions,
@@ -38,14 +36,9 @@ export default {
     email() {
       return this.emailId !== null ? this.getEmailById(this.emailId) : null;
     },
-  },
-  watch: {
-    $route(to) {
-      this.emailId = parseInt(to.params.emailId, 10);
+    isArchived() {
+      return this.$store.state.archivedEmails.some((email) => email.id === this.emailId);
     },
-  },
-  created() {
-    this.emailId = parseInt(this.$route.params.emailId, 10);
   },
   methods: {
     markAsRead(id) {

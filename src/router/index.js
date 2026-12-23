@@ -14,7 +14,7 @@ const routes = [{
     name: 'Inbox',
     component: InboxView,
     props: {
-      type: 'Inbox'
+      typeOfMail: 'Inbox'
     },
   },
   {
@@ -31,7 +31,7 @@ const routes = [{
     name: 'Archive',
     component: InboxView,
     props: {
-      type: 'Archive'
+      typeOfMail: 'Archive'
     },
   },
 ];
