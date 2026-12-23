@@ -21,10 +21,6 @@ const routes = [{
     path: '/:typeOfMail/email/:emailId',
     name: 'EmailView',
     component: EmailView,
-    props: (route) => ({
-      typeOfMail: route.params.typeOfMail,
-      emailId: parseInt(route.params.emailId, 10),
-    }),
   },
   {
     path: '/archive',

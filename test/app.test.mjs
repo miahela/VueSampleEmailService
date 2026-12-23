@@ -45,10 +45,14 @@ async function render(path, store) {
   return html + Object.values(context.teleports || {}).join('');
 }
 
+async function component(name) {
+  return (await vite.ssrLoadModule(`/src/components/${name}.vue`)).default;
+}
 async function actions() {
-  return (await vite.ssrLoadModule('/src/components/Actions.vue')).default.methods;
+  return (await component('Actions')).methods;
 }
 const click = { stopPropagation() {} };
+const press = (key, target = { tagName: 'BODY' }, extra = {}) => ({ ...click, key, target, ...extra });
 
 test('archive page shows archived emails, not the inbox', async () => {
   const store = await load();
@@ -111,6 +115,85 @@ test('select all only selects the list being viewed', async () => {
   store.commit('archiveEmail', 1);
   store.commit('selectAll', store.state.archivedEmails);
   assert.deepEqual([...store.state.selectedEmails], [1]);
+});
+
+test('marking a selection flips to unread once everything in it is read', async () => {
+  const store = await load();
+  const { toggleReadStatus } = await actions();
+  const { selectionUnread } = (await component('EmailList')).computed;
+  const toggle = () => toggleReadStatus.call({
+    $store: store,
+    selectedEmails: store.state.selectedEmails,
+    emailUnread: selectionUnread.call({ filteredEmails: store.state.emails }),
+  }, click, null);
+  store.commit('markAsRead', 1);
+  store.commit('selectEmail', 1);
+  store.commit('selectEmail', 2);
+  toggle();
+  assert.deepEqual(store.state.emails.map((e) => e.unread), [false, false, true]);
+  toggle();
+  assert.deepEqual(store.state.emails.map((e) => e.unread), [true, true, true]);
+});
+
+test('shortcuts ignore typing, browser shortcuts and held keys', async () => {
+  const { shortcutKey } = await vite.ssrLoadModule('/src/shortcuts.js');
+  assert.equal(shortcutKey(press('a')), 'a');
+  assert.equal(shortcutKey(press('A')), 'a');
+  assert.equal(shortcutKey(press('a', { tagName: 'INPUT', type: 'checkbox' })), 'a');
+  assert.equal(shortcutKey(press('a', { tagName: 'INPUT', type: 'text' })), null);
+  assert.equal(shortcutKey(press('a', { tagName: 'TEXTAREA' })), null);
+  assert.equal(shortcutKey(press('a', { tagName: 'SELECT' })), null);
+  assert.equal(shortcutKey(press('a', { tagName: 'DIV', isContentEditable: true })), null);
+  assert.equal(shortcutKey(press('r', undefined, { ctrlKey: true })), null);
+  assert.equal(shortcutKey(press('r', undefined, { metaKey: true })), null);
+  assert.equal(shortcutKey(press('a', undefined, { repeat: true })), null);
+});
+
+test('a and r act on the open email', async () => {
+  const store = await load();
+  const { onKeydown, ...methods } = await actions();
+  const panel = { ...methods, $store: store, emailId: 2, isArchived: false, emailUnread: true };
+  onKeydown.call(panel, press('r'));
+  assert.equal(store.getters.getEmailById(2).unread, false);
+  onKeydown.call(panel, press('a'));
+  assert.deepEqual(store.state.archivedEmails.map((e) => e.id), [2]);
+});
+
+test('a and r act on the selected emails in a list', async () => {
+  const store = await load();
+  const { onKeydown, ...methods } = await actions();
+  const toolbar = {
+    ...methods, $store: store, emailId: null, isArchived: false, emailUnread: true,
+    get selectedEmails() { return store.state.selectedEmails; },
+  };
+  onKeydown.call(toolbar, press('a'));
+  assert.equal(store.state.archivedEmails.length, 0);
+  store.commit('selectEmail', 1);
+  store.commit('selectEmail', 3);
+  onKeydown.call(toolbar, press('r'));
+  onKeydown.call(toolbar, press('a'));
+  assert.deepEqual(store.state.archivedEmails.map((e) => [e.id, e.unread]), [[1, false], [3, false]]);
+});
+
+test('Esc closes an email back to the list it is in', async () => {
+  const { methods, computed } = await component('EmailDetails');
+  const visited = [];
+  for (const isArchived of [false, true]) {
+    const listPath = computed.listPath.call({ isArchived });
+    methods.closeOnEscape.call({ listPath, $router: { push: (to) => visited.push(to) } }, press('Escape'));
+  }
+  assert.deepEqual(visited, ['/inbox', '/archive']);
+});
+
+test('key hints only show on the buttons the keys trigger', async () => {
+  const store = await load();
+  const inbox = await render('/inbox', store);
+  assert.equal(inbox.match(/\(a\)/g).length, 1);
+  assert.equal(inbox.match(/\(r\)/g).length, 1);
+  const email = await render('/inbox/email/1', store);
+  assert.match(email, /\(Esc\)/);
+  assert.match(email, /\(a\)/);
+  assert.match(email, /\(r\)/);
 });
 
 // Without this the panel renders below the full-height sidebar, out of view.

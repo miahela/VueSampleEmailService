@@ -2,7 +2,9 @@
 
 A small mock email inbox built with Vue 3. It runs fully in the browser with a few made-up messages, so there is no backend or account to set up. I built it to practise component structure, routing and shared state in a familiar kind of UI.
 
-<!-- Screenshot placeholder: add docs/screenshot.png, then replace this comment with ![Inbox screenshot](docs/screenshot.png) -->
+![The inbox with one email selected](docs/inbox.png)
+
+![An open email](docs/screenshot.png)
 
 ## What you can do
 
@@ -11,10 +13,11 @@ A small mock email inbox built with Vue 3. It runs fully in the browser with a f
 - Archive or unarchive, one at a time or in bulk
 - Mark emails as read or unread
 - Select single emails or everything in the current list
+- Use the keyboard: `a` archives or unarchives, `r` marks as read or unread, `Esc` closes the open email. In a list, `a` and `r` act on the selected emails.
 
 ## Run it
 
-You need Node.js 18 or newer.
+You need Node.js 22.12 or newer (20.19 and later 20.x versions also work).
 
 ```sh
 npm install
@@ -34,9 +37,9 @@ npm run preview  # serve the build locally
 ## Stack
 
 - Vue 3 and Vue Router 4
-- Vuex 4 for app state (Pinia is installed and registered, but no Pinia stores exist yet)
+- Vuex 4 for app state
 - Sass
-- Vite 4
+- Vite 8
 - Node's built-in test runner
 
 ## Known limits
@@ -44,6 +47,5 @@ npm run preview  # serve the build locally
 - Mock data only. Nothing is sent or received.
 - Nothing is saved, so a page reload resets the inbox.
 - The Logout button does nothing.
-- Buttons show `(a)`, `(r)` and `(Esc)` hints, but keyboard shortcuts are not wired up.
 - The list is hidden while an email is open.
 - Not designed for small screens.

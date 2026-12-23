@@ -8,7 +8,7 @@ import EmailListVue from './components/EmailList.vue';
 
 <template>
   <div class="wrap">
-    <SidePanel :unreadMessages="unreadMessages" @navigate="navigate" @logout="logout" />
+    <SidePanel />
     <RouterView />
     <!-- <router-view name="overlay" v-slot="{ Component }">
       <transition name="fade">

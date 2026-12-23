@@ -3,7 +3,7 @@
     <h1 class="email-list__num-selected">Emails selected: {{ selectedEmails.size }}</h1>
     <div class="email-list__actions">
       <input id="checkbox-select-all" type="checkbox" :checked="allEmailsSelected" @change="toggleSelectAll" />
-      <Actions :is-archived="typeOfMail === 'Archive'" />
+      <Actions :is-archived="typeOfMail === 'Archive'" :email-unread="selectionUnread" shortcuts />
     </div>
     <ul class="email-list__items">
       <EmailListItem v-for="email in filteredEmails" :key="email.id" :is-archived="typeOfMail === 'Archive'"
@@ -37,6 +37,11 @@ export default {
     },
     allEmailsSelected() {
       return this.filteredEmails.length > 0 && this.filteredEmails.every((email) => email.selected);
+    },
+    // With nothing selected the button keeps its default "Mark as read" label.
+    selectionUnread() {
+      const selected = this.filteredEmails.filter((email) => email.selected);
+      return selected.length === 0 || selected.some((email) => email.unread);
     },
     filteredEmails() {
       return this.typeOfMail === "Archive" ? this.archivedEmails : this.emails;

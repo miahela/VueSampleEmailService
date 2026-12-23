@@ -1,10 +1,10 @@
 <template>
   <div v-if="email" class="email-details">
     <div class="email-details__actions">
-      <RouterLink :to="isArchived ? '/archive' : '/inbox'" class="email-details__button email-details__button--white">
+      <RouterLink :to="listPath" class="email-details__button email-details__button--white">
         Close (Esc)
       </RouterLink>
-      <Actions :email-id="email.id" :is-archived="isArchived" :email-unread="email.unread"/>
+      <Actions :email-id="email.id" :is-archived="isArchived" :email-unread="email.unread" shortcuts />
     </div>
     <div class="email-details__header">
       <h1>{{ email.from }}</h1>
@@ -20,6 +20,7 @@
 <script>
 import { mapGetters } from "vuex";
 import Actions from "@/components/Actions.vue";
+import { shortcutKey } from "@/shortcuts";
 
 export default {
   name: "EmailView",
@@ -39,8 +40,20 @@ export default {
     isArchived() {
       return this.$store.state.archivedEmails.some((email) => email.id === this.emailId);
     },
+    listPath() {
+      return this.isArchived ? "/archive" : "/inbox";
+    },
+  },
+  mounted() {
+    window.addEventListener("keydown", this.closeOnEscape);
+  },
+  beforeUnmount() {
+    window.removeEventListener("keydown", this.closeOnEscape);
   },
   methods: {
+    closeOnEscape(event) {
+      if (shortcutKey(event) === "escape") this.$router.push(this.listPath);
+    },
     markAsRead(id) {
       this.$store.commit("markAsRead", id);
     },

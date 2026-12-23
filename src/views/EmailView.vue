@@ -57,7 +57,8 @@ export default {
   box-sizing: border-box;
   font-family: sans-serif;
   color: #333;
-  background: #d438d7;
+  background: #f5f5f5;
+  border-left: 1px solid #ccc;
 
   &__title {
     text-align: center;
